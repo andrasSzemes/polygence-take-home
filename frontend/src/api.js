@@ -33,13 +33,10 @@ export const updateReviewStudent = (uuid, payload) =>
     body: JSON.stringify(payload),
   });
 
-export const partialUpdateReviewStudent = (uuid, _response, payload) =>
+export const partialUpdateReviewStudent = (uuid, payload) =>
   request(`/review-student/${uuid}/`, {
     method: "PATCH",
-    body: JSON.stringify({
-      reason: payload?.reason,
-      match_rating: payload?.matchRating,
-    }),
+    body: JSON.stringify(payload),
   });
 
 export const listOutbox = () => request("/outbox/");

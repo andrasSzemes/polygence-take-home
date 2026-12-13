@@ -31,14 +31,53 @@ def review_student(request, current):
         return Response({"message": "Response recorded", "success": True})
 
     if request.method == "PATCH":
-        reason = request.data.get("reason")
-        match_rating = request.data.get("match_rating")
+        response_value = student_proposal.response.get("value")
+        submitted_fields = set(request.data.keys())
 
-        if "reason" in student_proposal.response:
-            return Response({"error": "Reason already recorded"}, 400)
+        if response_value is None:
+            return Response({"error": "Response has not been recorded"}, 400)
 
-        StudentProposalService.update_reason_and_rating(student_proposal, reason, match_rating)
-        return Response({"message": "Reason recorded", "success": True})
+        if response_value == StudentProposal.ACCEPT:
+            unexpected_fields = submitted_fields - {"match_rating"}
+
+            if unexpected_fields:
+                return Response(
+                    {"error": "Only match_rating is allowed for an accepted proposal"},
+                    400,
+                )
+
+            match_rating = request.data.get("match_rating")
+
+            if match_rating is None:
+                return Response({"error": "Missing match rating"}, 400)
+
+            if "match_rating" in student_proposal.response:
+                return Response({"error": "Match rating already recorded"}, 400)
+
+            StudentProposalService.update_match_rating(student_proposal, match_rating)
+            return Response({"message": "Match rating recorded", "success": True})
+
+        if response_value == StudentProposal.REJECT:
+            unexpected_fields = submitted_fields - {"reason"}
+
+            if unexpected_fields:
+                return Response(
+                    {"error": "Only reason is allowed for a rejected proposal"},
+                    400,
+                )
+
+            reason = request.data.get("reason")
+
+            if reason is None:
+                return Response({"error": "Missing reason"}, 400)
+
+            if "reason" in student_proposal.response:
+                return Response({"error": "Reason already recorded"}, 400)
+
+            StudentProposalService.update_reason(student_proposal, reason)
+            return Response({"message": "Reason recorded", "success": True})
+
+        return Response({"error": "Unsupported stored response"}, 400)
 
     return Response(data={"message": "Method Not Allowed"}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 

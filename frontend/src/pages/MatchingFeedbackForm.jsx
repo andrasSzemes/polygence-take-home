@@ -19,12 +19,9 @@ export function FeedbackForm({ uuid, response, updateResponse }) {
     event.preventDefault();
     setLoading(true);
 
-    const payload = {
-      matchRating,
-      reason: response === REJECT ? reason : {},
-    };
+    const payload = response === ACCEPT ? { match_rating: matchRating } : { reason };
 
-    updateResponse(uuid, undefined, payload)
+    updateResponse(uuid, payload)
       .then(() => setResponseRecorded(true))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
@@ -115,6 +112,7 @@ function MatchRatingField({ matchRating, setMatchRating }) {
       We are constantly improving how we match students to mentors. On a scale of 0–10, how would you
       rate this match?
       <select
+        required
         value={matchRating ?? ""}
         onChange={(event) => {
           const value = event.target.value;

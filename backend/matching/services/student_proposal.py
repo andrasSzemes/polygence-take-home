@@ -28,11 +28,11 @@ class StudentProposalService:
         student_proposal.save(update_fields=["response", "updated_at"])
 
     @staticmethod
-    def update_reason_and_rating(student_proposal: StudentProposal, reason, rating) -> None:
-        if rating is not None:
-            student_proposal.response["match_rating"] = rating
+    def update_match_rating(student_proposal: StudentProposal, match_rating: int) -> None:
+        student_proposal.response["match_rating"] = match_rating
+        student_proposal.save(update_fields=["response", "updated_at"])
 
-        if reason:
-            student_proposal.response["reason"] = reason
-
+    @staticmethod
+    def update_reason(student_proposal: StudentProposal, reason: dict) -> None:
+        student_proposal.response["reason"] = reason
         student_proposal.save(update_fields=["response", "updated_at"])
